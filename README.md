@@ -212,3 +212,37 @@ in `reports/week_6/`.
 ```bash
 python -m unittest discover -s python -p "test_missing_data_experiments.py"
 ```
+
+## Week 7: outlier detection and data quality
+
+```powershell
+.venv/Scripts/python.exe python/weeks_7_outlier_detection.py
+.venv/Scripts/python.exe -m unittest discover -s python -p "test_weeks_7_outlier_detection.py"
+```
+
+The input is the final Week 6 Sold CSV. The script saves both
+`csv/CRMLSSold_Residential_202401_202608_Week7_Flagged.csv` (all original rows)
+and `csv/CRMLSSold_Residential_202401_202608_Week7_Filtered.csv` (analysis subset).
+Original values and earlier flags remain intact; new flags use a `week7_` prefix.
+
+- Fixed global 1.5 × IQR fences apply to ClosePrice, LivingArea and DaysOnMarket.
+  Quartiles use valid observed values. Equality at a fence is retained.
+- The filtered subset excludes missing or business-invalid required values and
+  the union of required-field IQR outliers. Zero days on market remains valid.
+  Zero/unavailable IQR disables statistical filtering for that field.
+- PPSF and PriceRatio receive review-only flags. P1/P99 flags provide sensitivity
+  context and do not independently exclude records. No values are imputed/capped.
+- This is a central-market analysis subset. Legitimate luxury sales, large homes
+  and long marketing periods remain available in the full flagged file.
+
+`reports/week_7/` contains fixed thresholds, median/mean comparisons with valid
+counts, county/subtype retention tables, a flagged sample, reload schema and
+`week_7_comparison.md`, the written before/after comparison.
+
+The readable companion `python/weeks_7_outlier_detection.ipynb` contains 13 short
+cells with saved tables, distribution charts, filtering decisions and final file
+locations. Select the project .venv kernel and run top to bottom. Its default
+reviews saved exports; set `REBUILD = True` to recreate them using the same script
+functions. After rebuilding, run `.venv/Scripts/python.exe reports/verify_week_7.py`
+to refresh the independent saved-file check before the notebook's final cell.
+MLS data, generated reports and executed notebooks remain local as before.
