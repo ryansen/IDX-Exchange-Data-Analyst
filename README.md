@@ -246,3 +246,35 @@ reviews saved exports; set `REBUILD = True` to recreate them using the same scri
 functions. After rebuilding, run `.venv/Scripts/python.exe reports/verify_week_7.py`
 to refresh the independent saved-file check before the notebook's final cell.
 MLS data, generated reports and executed notebooks remain local as before.
+
+## Weeks 8–10: Tableau data preparation
+
+```powershell
+.venv/Scripts/python.exe python/weeks_8_10_tableau_preparation.py
+.venv/Scripts/python.exe -m unittest discover -s python -p "test_weeks_8_10_tableau_preparation.py"
+```
+
+Use `csv/tableau/residential_events.csv` as the single row-level source for both
+planned workbooks. It unions closed-sale events from the full Week 7 Sold file
+with new-listing events from the separate Residential Listing source, using
+CloseDate and ListingContractDate respectively. It restores listing-agent fields
+through checked source identity matches and includes shared month, city, county,
+ZIP and property-subtype dimensions. Source files and Week 7 outputs are unchanged.
+
+`Market*` fields apply all five Week 7 IQR fences to protect averages, including
+price ratios. ClosedSalesUnits/NewListingsUnits and listing-side volume preserve
+legitimate high-value events. Repeated identical versions collapse; conflicting
+ListingKey versions are flagged and excluded from default measures for review.
+Authoritative agent/office IDs and January 2026 Listing-source completeness still
+need source-owner confirmation. Surrogate-identity rankings are provisional.
+
+See [the Tableau data guide](docs/tableau_dashboard_data_guide.md) for every
+required dashboard's measures, dynamic Top 100/filter setup, ZIP roles, additional
+dashboard ideas and remaining quality limits. `reports/weeks_8_10/` includes
+monthly control totals, four Top 100 reference tables, repeated-key review and
+readiness/schema JSON files. The optional `csv/tableau/calendar.csv` supplies all
+32 monthly labels and flags the January 2026 coverage concern. Do not replace
+row-level data with a Top 100 or monthly summary for interactive dashboards.
+After a refresh, `.venv/Scripts/python.exe reports/verify_tableau_preparation.py`
+checks saved metrics, event identities, monthly totals and all ranking controls.
+This step prepares data; the Tableau `.twbx` workbooks are built separately.
