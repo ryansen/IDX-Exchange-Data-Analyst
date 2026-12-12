@@ -278,3 +278,62 @@ row-level data with a Top 100 or monthly summary for interactive dashboards.
 After a refresh, `.venv/Scripts/python.exe reports/verify_tableau_preparation.py`
 checks saved metrics, event identities, monthly totals and all ranking controls.
 This step prepares data; the Tableau `.twbx` workbooks are built separately.
+
+Latest styled local packages are available in `tableau/deliverables/second_editions/` as
+`market_analysis_2nd.twbx` (seven dashboards) and `competitive_analysis_2nd.twbx` (six
+dashboards). Both were checked in Tableau Public desktop with row-level
+extracts, shared filters and dynamic rankings. See the
+[delivery and validation guide](docs/tableau_workbook_delivery.md) for the full
+checklist, reproduction commands and remaining source-quality limitations.
+
+### Coverage and identity follow-up
+
+```powershell
+.venv/Scripts/python.exe python/investigate_tableau_sources.py
+.venv/Scripts/python.exe -m unittest discover -s python -p "test_crmls_listing_export.py"
+.venv/Scripts/python.exe -m unittest discover -s python -p "test_tableau_source_investigation.py"
+```
+
+The investigation writes evidence and `findings.md` under
+`reports/weeks_8_10/investigation/` and creates a new
+`csv/tableau/residential_events_investigated.csv`. Original sources and the
+baseline event export are preserved. January 2026 publication counts remain null
+while coverage is unresolved. Conservative agent ranking measures are sensitivity
+results excluding unresolved identities, not authoritative corrected rankings.
+
+If the authorized `IDXEXCHANGE_TRESTLE_TOKEN_KEY` environment variable is
+configured, `.venv/Scripts/python.exe python/recover_january_2026.py` downloads
+authenticated metadata and a new timestamped candidate under `csv/recovery/`.
+It never replaces source inputs automatically. Reconcile historical MLS scope
+before adopting the candidate. Agent and office keys are system-scoped; inspect
+the actual metadata and Member/Office joins rather than assuming a bare MLS ID
+is globally unique. Never put credentials in source files or chat.
+
+Listing export now refuses overwrites, validates pagination/count/key/date
+completion and saves a checksum/encoding manifest. Concatenation validates those
+manifests and supports their UTF-8 encoding while preserving legacy sources.
+After a guarded export refresh, run
+`.venv/Scripts/python.exe reports/verify_tableau_investigation.py` to verify all
+baseline columns, new guards, monthly totals and ranking reference tables.
+
+### Keep private inputs out of GitHub
+
+Only code, synthetic tests and documentation belong in this repository. MLS CSVs,
+generated reports, notebooks with outputs, packaged Tableau workbooks, extracts,
+and presentation exports remain local and are ignored. `.env.example` contains
+only a placeholder; configure real credentials locally through the environment.
+
+Enable the repository hooks in each clone with `git config core.hooksPath .githooks`.
+The pre-commit hook blocks private artifact types. The pre-push hook scans the
+outgoing revision's reachable history for private files and likely credentials,
+reporting paths and rule names without printing matched secrets. These checks
+supplement manual review; they cannot detect every possible sensitive value.
+Run the history scan manually with:
+
+```powershell
+.venv/Scripts/python.exe python/check_git_safety.py
+```
+
+Recheck January listing lineage without an API call using
+`.venv/Scripts/python.exe python/audit_january_listing_gap.py`.
+The audit preserves original inputs and writes its evidence under ignored `reports/`.

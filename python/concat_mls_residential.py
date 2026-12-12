@@ -7,6 +7,8 @@ filters both to Residential properties, and saves two new CSV files.
 """
 
 from datetime import date, timedelta
+import hashlib
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -55,12 +57,20 @@ def read_monthly_files(prefix: str, months: list[str]) -> tuple[pd.DataFrame, li
             missing_months.append(month)
             continue
 
+        manifest_path = file_path.with_suffix(".metadata.json")
+        manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else None
+        if manifest and not manifest.get("complete"):
+            raise ValueError(f"Unverified monthly export: {file_path.name}")
+        if manifest and hashlib.sha256(file_path.read_bytes()).hexdigest() != manifest.get("sha256"):
+            raise ValueError(f"Monthly export checksum does not match its manifest: {file_path.name}")
         df = pd.read_csv(
             file_path,
-            encoding="cp1252",
+            encoding=manifest.get("encoding", "cp1252") if manifest else "cp1252",
             encoding_errors="replace",
             low_memory=False,
         )
+        if manifest and len(df) != manifest["rows"]:
+            raise ValueError(f"Monthly export count no longer matches its manifest: {file_path.name}")
         df.insert(0, "SourceMonth", month)
         df.insert(1, "SourceFile", file_path.name)
         monthly_data.append(df)

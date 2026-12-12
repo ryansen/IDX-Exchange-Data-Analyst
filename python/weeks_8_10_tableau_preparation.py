@@ -248,6 +248,8 @@ def write_readiness_report(summary):
         f"- {summary['non_california_events']:,} events have a non-CA state label. Apply a consistent CA filter if the workbook is intended to cover California only.",
         "- Source file presence and a latest month do not certify full MLS-market coverage. Current source history ends August 2026; there are no September–November observations to invent.", "",
         "Use docs/tableau_dashboard_data_guide.md for field definitions, all required dashboard mappings, context-filtered Top 100 rankings and final Tableau checks. Monthly and Top 100 CSVs are reference controls; use the full row-level event source for interactive filtering."]
+    if (REPORT / "investigation/findings.md").exists():
+        lines += ["", "Follow-up: [investigation findings](investigation/findings.md) documents the verified raw-file gap, identity evidence, guarded export and publication decisions. Neither source issue is cleared for unqualified publication."]
     (REPORT / "data_readiness.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

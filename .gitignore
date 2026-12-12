@@ -33,6 +33,21 @@ env/
 # Notebooks can embed raw data and credentials in outputs.
 *.ipynb
 
+# Local Tableau prototypes embed confidential MLS-derived data.
+tableau/prototypes/
+tableau/deliverables/
+output/pdf/
+
+# Packaged workbooks, extracts and presentation exports remain local anywhere.
+*.twb
+*.twbx
+*.hyper
+*.tde
+*.pdf
+*.pptx
+*.docx
+*.zip
+
 # OS and editor noise
 .DS_Store
 Thumbs.db

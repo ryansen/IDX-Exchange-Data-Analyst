@@ -1,5 +1,10 @@
 # Weeks 8–10 Tableau data guide
 
+The completed local workbooks are in `tableau/deliverables/market_analysis.twbx`
+and `tableau/deliverables/competitive_analysis.twbx`. See the
+[workbook delivery guide](tableau_workbook_delivery.md) for the dashboard checklist,
+native Tableau checks, map exclusions and publication limitations.
+
 Run `python/weeks_8_10_tableau_preparation.py` with the project .venv to refresh
 `csv/tableau/residential_events.csv` and `csv/tableau/calendar.csv`. Read the
 current counts and coverage findings in `reports/weeks_8_10/readiness_summary.json`
@@ -127,6 +132,29 @@ central-market IQR eligibility applies to the Market* fields only.
   to see the denominator difference.
 
 ## Final checks in Tableau
+
+Follow-up investigation: `reports/weeks_8_10/investigation/findings.md` contains
+the verified lineage, identity evidence and publication decisions. Neither issue
+is cleared for unqualified publication. Use
+`csv/tableau/residential_events_investigated.csv` for a guarded version of the
+same event population; the baseline source is preserved.
+
+- `NewListingsForPublication` is null for every event in January 2026, including
+  sale events. Use `SUM([NewListingsForPublication])` and show the coverage note
+  as unavailable. Never convert this null to zero with ZN/IFNULL. Reported source
+  units remain in NewListingsUnits for audit.
+- `AgentIdentityReviewFlag` exposes shared-name/contact and split-identity
+  evidence. `ConservativeAgentRankingEligible`, `ConservativeAgentSalesUnits`
+  and `ConservativeAgentSalesVolume` provide a review-exclusion sensitivity
+  view. They intentionally omit unresolved people, so they are not a corrected,
+  complete league table. Confirm official scoped IDs before publication.
+- The baseline fields, closed-sale units, office-label rankings and market
+  metrics are unchanged. Use guarded_monthly_controls.csv and the two
+  conservative_top100_agent_*.csv reference tables for the new fields.
+- After refreshing prepared sources, rerun
+  `.venv/Scripts/python.exe python/investigate_tableau_sources.py` to refresh the
+  guarded export and evidence. Recheck source scope and coverage notes before
+  accepting a newly recovered January file.
 
 Compare unfiltered monthly units and market metrics to monthly_controls.csv.
 Spot-check a city + subtype + month selection against row-level exports. Confirm
